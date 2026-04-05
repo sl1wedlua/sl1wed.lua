@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sl1wed.Lua</title>
+
+<link rel="icon" type="image/png" href="sl.png">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+width:100%;height:100%;
+background:#000;color:white;
+font-family:Arial;overflow:hidden;
+}
+
+canvas{position:fixed;top:0;left:0;z-index:0;}
+
+.topbar{
+position:fixed;top:0;width:100%;height:3px;
+background:linear-gradient(90deg,#6a00ff,#a64dff);
+}
+
+.nav{
+position:absolute;top:15px;left:50%;
+transform:translateX(-50%);z-index:5;
+}
+
+.nav button{
+background:transparent;border:1px solid transparent;
+color:#aaa;margin:0 10px;padding:6px 14px;
+cursor:pointer;border-radius:6px;
+}
+
+.nav button.active{border:1px solid white;color:white;}
+
+.enter{animation:enterAnim .5s forwards;}
+.exit{animation:exitAnim .4s forwards;}
+
+@keyframes enterAnim{
+0%{opacity:0;transform:translate(-50%,20%) scale(.8);}
+100%{opacity:1;transform:translate(-50%,-50%) scale(1);}
+}
+@keyframes exitAnim{
+0%{opacity:1;transform:translate(-50%,-50%) scale(1);}
+100%{opacity:0;transform:translate(-50%,80%) scale(.9);}
+}
+
+.center{
+position:absolute;top:50%;left:50%;
+transform:translate(-50%,-50%);text-align:center;
+}
+
+.title{
+font-size:55px;font-weight:bold;
+background:linear-gradient(90deg,#fff,#888,#fff);
+background-size:200%;
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+animation:shine 3s linear infinite;
+}
+@keyframes shine{
+0%{background-position:-200%;}
+100%{background-position:200%;}
+}
+.subtitle{color:#888;}
+
+.products{position:absolute;top:70px;left:20px;z-index:5;}
+
+.product{
+padding:14px;width:220px;
+background:#0a0a0a;border:1px solid #222;
+border-radius:10px;cursor:pointer;
+}
+
+.product span{float:right;color:#888;}
+
+.product-icon{text-align:center;margin-top:10px;}
+
+.product-icon img{
+width:60px;
+mix-blend-mode:screen;
+filter:drop-shadow(0 0 10px #6a00ff);
+transition:.3s;
+}
+
+.product:hover .product-icon img{
+transform:scale(1.15);
+filter:drop-shadow(0 0 18px #a64dff);
+}
+
+/* PANEL */
+.panel{
+position:fixed;top:0;right:-320px;
+width:320px;height:100%;
+background:#050505;border-left:1px solid #111;
+padding:20px;transition:.3s;z-index:10;
+}
+.panel.active{right:0;}
+
+.close{
+position:absolute;top:10px;right:15px;
+cursor:pointer;color:#888;
+}
+
+.pay button{
+width:100%;padding:10px;margin-top:8px;
+border-radius:6px;border:1px solid #222;
+background:#0a0a0a;color:#aaa;cursor:pointer;
+}
+.pay button.active{border-color:white;color:white;}
+
+.buy{
+margin-top:15px;padding:12px;width:100%;
+border:none;border-radius:6px;
+background:white;color:black;font-weight:bold;
+display:none;
+}
+
+/* POPUPS */
+.popup{
+position:fixed;top:50%;left:50%;
+transform:translate(-50%,-50%);
+background:#050505;border:1px solid #222;
+padding:25px;border-radius:10px;
+z-index:20;text-align:center;
+display:none;
+box-shadow:0 0 25px rgba(128,0,255,.2);
+}
+.popup button{
+margin-top:10px;padding:10px;
+border:none;border-radius:6px;cursor:pointer;
+}
+
+/* confirm */
+#confirm button{margin:5px;}
+.yes{background:#555;color:#aaa;}
+.yes.active{
+background:linear-gradient(90deg,#6a00ff,#a64dff);
+color:white;
+}
+.no{background:#222;color:white;}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+<div class="topbar"></div>
+
+<div class="nav">
+<button class="active" onclick="showTab('main',this)">Main</button>
+<button onclick="showTab('products',this)">Products</button>
+</div>
+
+<div id="main">
+<div class="center enter">
+<div class="title">Sl1wed.Lua</div>
+<div class="subtitle">Boost Your HVH Experience.</div>
+</div>
+</div>
+
+<div id="products" style="display:none;">
+<div class="products">
+<div class="product" onclick="openPanel()">
+Sl1wedLua <span>5.99$</span>
+<div class="product-icon">
+<img src="sl.png">
+</div>
+</div>
+</div>
+</div>
+
+<!-- PANEL -->
+<div id="panel" class="panel">
+<div class="close" onclick="closePanel()">X</div>
+
+<h2>Sl1wedLua</h2>
+<p>$5.99</p>
+
+<div class="pay">
+<button onclick="select(this)">Card</button>
+<button onclick="select(this)">PayPal</button>
+<button onclick="select(this)">CashApp</button>
+<button onclick="select(this)">Robux (10,000Rbx)</button>
+</div>
+
+<p id="selectedText">No payment selected</p>
+<button id="buy" class="buy" onclick="openConfirm()">Buy</button>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm" class="popup">
+<h2>Are you sure?</h2>
+<button id="yes" class="yes" disabled onclick="confirmPurchase()">Yes (3)</button>
+<button class="no" onclick="closePopup('confirm')">No</button>
+</div>
+
+<!-- PAYPAL -->
+<div id="paypal" class="popup">
+<h2>Payment</h2>
+<p>Email - btwdodson@gmail.com</p>
+<p>Select Friends And Family</p>
+<p style="color:red;">WARNING IF U DONT DO THIS STEP YOUR PRODUCT WONT BE DELIVERED!!!!</p>
+<p id="code"></p>
+<button onclick="finish()">Accept</button>
+</div>
+
+<!-- ROBUX -->
+<div id="robux" class="popup">
+<h2>Payment</h2>
+<p>https://www.roblox.com/game-pass/1785038135/10ks</p>
+<p>READ FIRST BEFORE BUYING!!!</p>
+<p>If u purchased send screenshot to btwdodson@gmail.com + username</p>
+<p style="text-decoration:underline;">wont be delivered</p>
+<button onclick="robuxNext()">I did everything</button>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="popup">
+<h2>Thank You</h2>
+<p>Your Key And Script Will Be Delivered To Your PayPal Email</p>
+<button onclick="closePopup('final')">Continue</button>
+</div>
+
+<script>
+
+/* tabs */
+function showTab(tab,btn){
+main.style.display="none";
+products.style.display="none";
+document.getElementById(tab).style.display="block";
+
+document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+}
+
+/* panel */
+function openPanel(){panel.classList.add("active");}
+function closePanel(){panel.classList.remove("active");}
+
+/* select */
+function select(el){
+document.querySelectorAll(".pay button").forEach(b=>b.classList.remove("active"));
+el.classList.add("active");
+selectedText.innerText="Selected: "+el.innerText;
+buy.style.display="block";
+}
+
+/* popup system */
+function openPopup(id){
+let el=document.getElementById(id);
+el.style.display="block";
+el.classList.remove("exit");
+el.classList.add("enter");
+}
+
+function closePopup(id){
+let el=document.getElementById(id);
+el.classList.remove("enter");
+el.classList.add("exit");
+setTimeout(()=>el.style.display="none",300);
+}
+
+/* confirm */
+function openConfirm(){
+openPopup("confirm");
+
+let time=3;
+yes.innerText="Yes ("+time+")";
+yes.disabled=true;
+yes.classList.remove("active");
+
+let i=setInterval(()=>{
+time--;
+yes.innerText="Yes ("+time+")";
+if(time<=0){
+clearInterval(i);
+yes.disabled=false;
+yes.classList.add("active");
+}
+},1000);
+}
+
+function confirmPurchase(){
+closePopup("confirm");
+
+let s=selectedText.innerText;
+
+if(s.includes("PayPal")){
+openPopup("paypal");
+code.innerText="K"+Math.floor(Math.random()*99999999)+"B";
+}
+if(s.includes("Robux")){
+openPopup("robux");
+}
+}
+
+/* flows */
+function finish(){
+closePopup("paypal");
+openPopup("final");
+}
+
+function robuxNext(){
+closePopup("robux");
+openPopup("final");
+}
+
+/* particles */
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let p=[];
+for(let i=0;i<80;i++){
+p.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2,dx:(Math.random()-0.5)*.5,dy:(Math.random()-0.5)*.5});
+}
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="rgba(150,0,255,0.5)";
+p.forEach(a=>{
+ctx.beginPath();
+ctx.arc(a.x,a.y,a.r,0,6.28);
+ctx.fill();
+a.x+=a.dx;a.y+=a.dy;
+if(a.x<0||a.x>canvas.width)a.dx*=-1;
+if(a.y<0||a.y>canvas.height)a.dy*=-1;
+});
+requestAnimationFrame(draw);
+}
+draw();
+
+</script>
+
+</body>
+</html>
