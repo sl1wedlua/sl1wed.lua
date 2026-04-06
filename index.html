@@ -89,7 +89,6 @@ transform:scale(1.15);
 filter:drop-shadow(0 0 18px #a64dff);
 }
 
-/* PANEL */
 .panel{
 position:fixed;top:0;right:-320px;
 width:320px;height:100%;
@@ -117,7 +116,6 @@ background:white;color:black;font-weight:bold;
 display:none;
 }
 
-/* POPUPS */
 .popup{
 position:fixed;top:50%;left:50%;
 transform:translate(-50%,-50%);
@@ -132,7 +130,6 @@ margin-top:10px;padding:10px;
 border:none;border-radius:6px;cursor:pointer;
 }
 
-/* confirm */
 #confirm button{margin:5px;}
 .yes{background:#555;color:#aaa;}
 .yes.active{
@@ -171,7 +168,6 @@ Sl1wedLua <span>5.99$</span>
 </div>
 </div>
 
-<!-- PANEL -->
 <div id="panel" class="panel">
 <div class="close" onclick="closePanel()">X</div>
 
@@ -182,21 +178,19 @@ Sl1wedLua <span>5.99$</span>
 <button onclick="select(this)">Card</button>
 <button onclick="select(this)">PayPal</button>
 <button onclick="select(this)">CashApp</button>
-<button onclick="select(this)">Robux (10,000Rbx)</button>
+<button onclick="select(this)">Robux (2,000Rbx)</button>
 </div>
 
 <p id="selectedText">No payment selected</p>
 <button id="buy" class="buy" onclick="openConfirm()">Buy</button>
 </div>
 
-<!-- CONFIRM -->
 <div id="confirm" class="popup">
 <h2>Are you sure?</h2>
 <button id="yes" class="yes" disabled onclick="confirmPurchase()">Yes (3)</button>
 <button class="no" onclick="closePopup('confirm')">No</button>
 </div>
 
-<!-- PAYPAL -->
 <div id="paypal" class="popup">
 <h2>Payment</h2>
 <p>Email - btwdodson@gmail.com</p>
@@ -206,17 +200,15 @@ Sl1wedLua <span>5.99$</span>
 <button onclick="finish()">Accept</button>
 </div>
 
-<!-- ROBUX -->
 <div id="robux" class="popup">
 <h2>Payment</h2>
-<p>https://www.roblox.com/game-pass/1785038135/10ks</p>
+<p>https://www.roblox.com/game-pass/1785038135/2k</p>
 <p>READ FIRST BEFORE BUYING!!!</p>
 <p>If u purchased send screenshot to btwdodson@gmail.com + username</p>
 <p style="text-decoration:underline;">wont be delivered</p>
 <button onclick="robuxNext()">I did everything</button>
 </div>
 
-<!-- FINAL -->
 <div id="final" class="popup">
 <h2>Thank You</h2>
 <p>Your Key And Script Will Be Delivered To Your PayPal Email</p>
@@ -224,22 +216,17 @@ Sl1wedLua <span>5.99$</span>
 </div>
 
 <script>
-
-/* tabs */
 function showTab(tab,btn){
 main.style.display="none";
 products.style.display="none";
 document.getElementById(tab).style.display="block";
-
 document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
 btn.classList.add("active");
 }
 
-/* panel */
 function openPanel(){panel.classList.add("active");}
 function closePanel(){panel.classList.remove("active");}
 
-/* select */
 function select(el){
 document.querySelectorAll(".pay button").forEach(b=>b.classList.remove("active"));
 el.classList.add("active");
@@ -247,7 +234,6 @@ selectedText.innerText="Selected: "+el.innerText;
 buy.style.display="block";
 }
 
-/* popup system */
 function openPopup(id){
 let el=document.getElementById(id);
 el.style.display="block";
@@ -262,10 +248,8 @@ el.classList.add("exit");
 setTimeout(()=>el.style.display="none",300);
 }
 
-/* confirm */
 function openConfirm(){
 openPopup("confirm");
-
 let time=3;
 yes.innerText="Yes ("+time+")";
 yes.disabled=true;
@@ -284,7 +268,6 @@ yes.classList.add("active");
 
 function confirmPurchase(){
 closePopup("confirm");
-
 let s=selectedText.innerText;
 
 if(s.includes("PayPal")){
@@ -296,7 +279,6 @@ openPopup("robux");
 }
 }
 
-/* flows */
 function finish(){
 closePopup("paypal");
 openPopup("final");
@@ -307,10 +289,8 @@ closePopup("robux");
 openPopup("final");
 }
 
-/* particles */
 const canvas=document.getElementById("bg");
 const ctx=canvas.getContext("2d");
-
 canvas.width=innerWidth;
 canvas.height=innerHeight;
 
@@ -333,7 +313,6 @@ if(a.y<0||a.y>canvas.height)a.dy*=-1;
 requestAnimationFrame(draw);
 }
 draw();
-
 </script>
 
 </body>
